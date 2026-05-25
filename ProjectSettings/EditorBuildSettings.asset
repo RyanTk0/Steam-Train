@@ -11,9 +11,9 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/train.unity
     guid: d908d5ce781c8044ab2f4c85da963b1c
-  - enabled: 0
-    path: Assets/train(pratico).unity
-    guid: 6fa1a57d13fc4564e801e0f4dff16919
+  - enabled: 1
+    path: Assets/pratica.unity
+    guid: cecb729bb89a9144dad315e48c72a5b1
   m_configObjects:
     Unity.XR.Oculus.Settings: {fileID: 11400000, guid: 2df8859194e735b46b2888c539ba3731, type: 2}
     UnityEditor.XR.ARCore.ARCoreSettings: {fileID: 11400000, guid: 10b9bfeec3a50aa449547b33ef69a9f0, type: 2}

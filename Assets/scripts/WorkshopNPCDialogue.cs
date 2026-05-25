@@ -11,10 +11,15 @@ public class WorkshopNPCDialogue : MonoBehaviour
     [TextArea(2, 5)]
     public string[] introDialogues;
 
+    [Header("Fala final")]
+    [TextArea(2, 5)]
+    public string readyQuestion = "Muito bem! Agora você já conhece todas as peças principais da locomotiva. Está pronto para ajudar o maquinista?";
+
     private int currentDialogue = 0;
     private bool playerNearby = false;
     private bool introStarted = false;
     private bool introFinished = false;
+    private bool askedReadyQuestion = false;
 
     void Start()
     {
@@ -24,21 +29,23 @@ public class WorkshopNPCDialogue : MonoBehaviour
 
     private void OnTriggerEnter(Collider other)
     {
-        if (other.CompareTag("Player") && !introStarted)
+        if (other.CompareTag("Player"))
         {
             playerNearby = true;
-            introStarted = true;
-            currentDialogue = 0;
 
-            if (dialogueBalloon != null)
-                dialogueBalloon.SetActive(true);
+            if (!introStarted)
+            {
+                introStarted = true;
+                currentDialogue = 0;
 
-            if (dialogueText != null && introDialogues.Length > 0)
-                dialogueText.text = introDialogues[currentDialogue];
-        }
-        else if (other.CompareTag("Player"))
-        {
-            playerNearby = true;
+                MostrarFalaAtual();
+
+                // Se tiver só uma fala, já considera a intro finalizada
+                if (introDialogues != null && introDialogues.Length == 1)
+                {
+                    introFinished = true;
+                }
+            }
         }
     }
 
@@ -55,31 +62,44 @@ public class WorkshopNPCDialogue : MonoBehaviour
         if (!playerNearby)
             return;
 
-        if (introDialogues.Length == 0)
+        if (introDialogues == null || introDialogues.Length == 0)
             return;
 
-        if (!introFinished)
-        {
-            currentDialogue++;
+        if (introFinished)
+            return;
 
-            if (currentDialogue >= introDialogues.Length)
+        currentDialogue++;
+
+        if (currentDialogue < introDialogues.Length)
+        {
+            MostrarFalaAtual();
+
+            // Assim que mostra a última fala, já libera a interação com as peças
+            if (currentDialogue == introDialogues.Length - 1)
             {
                 introFinished = true;
-
-                if (dialogueText != null)
-                {
-                    dialogueText.text = "Agora escolha uma peça na mesa e use o botão Interagir para saber mais.";
-                }
-
-                return;
             }
-
-            if (dialogueBalloon != null)
-                dialogueBalloon.SetActive(true);
-
-            if (dialogueText != null)
-                dialogueText.text = introDialogues[currentDialogue];
         }
+        else
+        {
+            introFinished = true;
+            currentDialogue = introDialogues.Length - 1;
+        }
+    }
+
+    private void MostrarFalaAtual()
+    {
+        if (introDialogues == null || introDialogues.Length == 0)
+            return;
+
+        if (currentDialogue < 0 || currentDialogue >= introDialogues.Length)
+            return;
+
+        if (dialogueBalloon != null)
+            dialogueBalloon.SetActive(true);
+
+        if (dialogueText != null)
+            dialogueText.text = introDialogues[currentDialogue];
     }
 
     public bool IntroFinished()
@@ -104,5 +124,19 @@ public class WorkshopNPCDialogue : MonoBehaviour
 
         if (dialogueText != null)
             dialogueText.text = explanation;
+    }
+
+    public void AskIfReadyToHelpMachinist()
+    {
+        if (askedReadyQuestion)
+            return;
+
+        askedReadyQuestion = true;
+
+        if (dialogueBalloon != null)
+            dialogueBalloon.SetActive(true);
+
+        if (dialogueText != null)
+            dialogueText.text = readyQuestion;
     }
 }
